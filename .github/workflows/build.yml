@@ -6,6 +6,7 @@ on:
     branches: [ main ]
     paths:
       - 'UpGiwGramAndroid.apk'
+      - 'UpGiwGramAndroid.apk.part*'
       - '.github/workflows/build.yml'
       - 'scripts/rename_brand.py'
 
@@ -17,8 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check input APK
-        run: test -s UpGiwGramAndroid.apk || (echo "Upload UpGiwGramAndroid.apk to the repository root first." && exit 1)
+      - name: Reassemble APK from uploaded parts
+        run: |
+          if [ ! -s UpGiwGramAndroid.apk ]; then
+            parts=(UpGiwGramAndroid.apk.part*)
+            if [ ! -e "${parts[0]}" ]; then
+              echo "Upload all UpGiwGramAndroid.apk.part00 ... part03 files to repository root."
+              exit 1
+            fi
+            cat "${parts[@]}" > UpGiwGramAndroid.apk
+          fi
+          test -s UpGiwGramAndroid.apk
+          test "$(stat -c%s UpGiwGramAndroid.apk)" -eq 72822603
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
