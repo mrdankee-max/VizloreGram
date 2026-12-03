@@ -45,6 +45,14 @@ jobs:
         run: curl -fsSL https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar -o apktool.jar
       - name: Decode APK
         run: java -jar apktool.jar d UpGiwGramAndroid.apk -f -o decoded
+      - name: Inspect requested settings rows
+        run: |
+          echo "=== Matching resource entries ==="
+          grep -R -n -E 'Пробная подписка|Активировать ключ' decoded/res || true
+          echo "=== Matching smali references ==="
+          grep -R -n -E 'Пробная подписка|Активировать ключ' decoded/smali* || true
+          echo "=== Access/license-related resource names ==="
+          grep -R -n -i -E 'subscription|activate.?key|trial|license' decoded/res/values* 2>/dev/null | head -160 || true
       - name: Replace brand strings
         run: python3 scripts/rename_brand.py decoded
       - name: Rebuild APK
