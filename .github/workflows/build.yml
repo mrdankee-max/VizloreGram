@@ -34,7 +34,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Install Apktool
         run: curl -fsSL https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar -o apktool.jar
       - name: Decode APK
@@ -45,6 +44,7 @@ jobs:
         run: java -jar apktool.jar b decoded -o VizloreGram-unsigned.apk
       - name: Align and sign
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "build-tools;35.0.0"
           BT="$ANDROID_HOME/build-tools/35.0.0"
           keytool -genkeypair -v -keystore ci-release.jks -storepass android -keypass android -alias vizloregram -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=VizloreGram"
