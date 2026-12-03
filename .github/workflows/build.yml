@@ -38,6 +38,7 @@ jobs:
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           test -x "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "build-tools;35.0.0" "platform-tools"
       - name: Install Apktool
@@ -50,8 +51,6 @@ jobs:
         run: java -jar apktool.jar b decoded -o VizloreGram-unsigned.apk
       - name: Align and sign
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "build-tools;35.0.0"
           BT="$ANDROID_HOME/build-tools/35.0.0"
           keytool -genkeypair -v -keystore ci-release.jks -storepass android -keypass android -alias vizloregram -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=VizloreGram"
           "$BT/zipalign" -f -p 4 VizloreGram-unsigned.apk VizloreGram-aligned.apk
